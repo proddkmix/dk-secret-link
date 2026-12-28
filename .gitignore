@@ -1,0 +1,31 @@
+# Build outputs
+bin/
+build/
+engine/build/
+mac/payload-bin/
+installer/build/
+installer/payload/
+
+# DPF e baixado no build (commit fixado), nao vai commitado
+vendor/
+
+# Binarios e pacotes gerados (saem pelo CI / instalador)
+*.exe
+*.zip
+*.pkg
+*.vst3/
+*.component/
+*.dylib
+*.dll
+*.o
+*.a
+
+# Docs de entrega ficam, binarios em deliverables nao
+deliverables/*
+!deliverables/LEIA-ME.md
+!deliverables/LEIA-ME-MAC.md
+
+# Lixo de sistema/editor
+.DS_Store
+*.swp
+*~

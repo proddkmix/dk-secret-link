@@ -1,0 +1,61 @@
+name: Build macOS (universal)
+
+# Constrói o DK Secret Link pra MacBook (Apple Silicon + Intel, binário
+# universal) num runner macOS do GitHub, que já tem Xcode.
+#
+# Como usar:
+#   1. Crie um repositório no GitHub (grátis; público = Actions grátis
+#      sem limite prático pra este tamanho de build).
+#   2. Suba esta pasta (dk-secret-link) pro repositório.
+#   3. Aba Actions → "Build macOS (universal)" → Run workflow.
+#   4. Baixe o artefato DKSecretLink-mac (pkg + LEIA-ME) da execução.
+#   Ou crie uma tag v* que ele publica o zip numa Release.
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build-mac:
+    runs-on: macos-14 # Apple Silicon + Xcode; compila universal via -arch
+    steps:
+      - uses: actions/checkout@v4
+
+      # DPF (framework do plugin) nao vai commitado neste repo; baixa
+      # no commit fixado, o mesmo da copia vendorizada usada no Windows.
+      - name: Baixar DPF (commit fixado)
+        uses: actions/checkout@v4
+        with:
+          repository: DISTRHO/DPF
+          ref: b2db699be0a10fb06690313ac5e097bfb4fe5d66
+          path: vendor/DPF
+
+      - name: Build completo (plugin + motor + yt-dlp + .pkg)
+        run: bash build-mac.sh
+
+      - name: Conferir arquiteturas (tem que ser arm64 + x86_64)
+        run: |
+          file bin/DKSecretLink.vst3/Contents/MacOS/DKSecretLink
+          file engine/build/dksecretlink-engine
+          file mac/payload-bin/yt-dlp
+          lipo -archs bin/DKSecretLink.vst3/Contents/MacOS/DKSecretLink | grep -q arm64
+          lipo -archs bin/DKSecretLink.vst3/Contents/MacOS/DKSecretLink | grep -q x86_64
+          lipo -archs engine/build/dksecretlink-engine | grep -q arm64
+          lipo -archs engine/build/dksecretlink-engine | grep -q x86_64
+
+      - name: Publicar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: DKSecretLink-mac
+          path: |
+            deliverables/DKSecretLink-mac.pkg
+            deliverables/DKSecretLink-mac.zip
+            deliverables/LEIA-ME-MAC.md
+          if-no-files-found: error
+
+      - name: Publicar na Release (só em tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: deliverables/DKSecretLink-mac.zip
