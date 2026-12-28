@@ -18,7 +18,7 @@ on:
 
 jobs:
   build-mac:
-    runs-on: macos-latest # Apple Silicon + Xcode; compila universal via -arch
+    runs-on: macos-15-intel # pool Intel (arm64 lotado); compila universal via -arch
     steps:
       - uses: actions/checkout@v4
 
